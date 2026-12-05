@@ -65,7 +65,9 @@ if(BUILD_PART_DESIGN)
   add_subdirectory(PartDesign)
 endif(BUILD_PART_DESIGN)
 
-# Personal fork: Fusion-style hybrid modeling (submodule src/Mod/HybridDesign)
+# Personal fork (kevinstupid1/FreeCAD): bundled submodules
+# - src/Mod/HybridDesign : Fusion-style hybrid modeling (Press Pull)
+# - src/Mod/CloudSync    : cloud save / versioning workbench
 if(BUILD_HYBRIDDESIGN)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/HybridDesign/CMakeLists.txt)
     add_subdirectory(HybridDesign)
@@ -74,6 +76,15 @@ if(BUILD_HYBRIDDESIGN)
                     "run: git submodule update --init src/Mod/HybridDesign")
   endif()
 endif(BUILD_HYBRIDDESIGN)
+
+if(BUILD_CLOUDSYNC)
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/CloudSync/CMakeLists.txt)
+    add_subdirectory(CloudSync)
+  else()
+    message(WARNING "BUILD_CLOUDSYNC is ON but src/Mod/CloudSync is missing; "
+                    "run: git submodule update --init src/Mod/CloudSync")
+  endif()
+endif(BUILD_CLOUDSYNC)
 
 if(BUILD_CAM)
     add_subdirectory(CAM)

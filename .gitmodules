@@ -19,3 +19,7 @@
 	path = src/Mod/HybridDesign
 	url = https://github.com/kevinstupid1/FreeCAD-HybridDesign.git
 	branch = main
+[submodule "src/Mod/CloudSync"]
+	path = src/Mod/CloudSync
+	url = https://github.com/kevinstupid1/FreeCAD-CloudSync.git
+	branch = main
