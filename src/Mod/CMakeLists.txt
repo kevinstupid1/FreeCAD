@@ -65,6 +65,16 @@ if(BUILD_PART_DESIGN)
   add_subdirectory(PartDesign)
 endif(BUILD_PART_DESIGN)
 
+# Personal fork: Fusion-style hybrid modeling (submodule src/Mod/HybridDesign)
+if(BUILD_HYBRIDDESIGN)
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/HybridDesign/CMakeLists.txt)
+    add_subdirectory(HybridDesign)
+  else()
+    message(WARNING "BUILD_HYBRIDDESIGN is ON but src/Mod/HybridDesign is missing; "
+                    "run: git submodule update --init src/Mod/HybridDesign")
+  endif()
+endif(BUILD_HYBRIDDESIGN)
+
 if(BUILD_CAM)
     add_subdirectory(CAM)
 endif(BUILD_CAM)

@@ -15,3 +15,7 @@
 	path = src/3rdParty/pivy
 	url = https://github.com/FreeCAD/pivy.git
 	branch = freecad-master
+[submodule "src/Mod/HybridDesign"]
+	path = src/Mod/HybridDesign
+	url = https://github.com/kevinstupid1/FreeCAD-HybridDesign.git
+	branch = main

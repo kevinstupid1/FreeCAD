@@ -1,0 +1,55 @@
+# Personal fork only: weekly check that kevin/hybrid still rebases onto
+# FreeCAD/FreeCAD main and that HybridDesign still compiles and passes its tests.
+# Nothing is pushed; a failed run is the signal to rebase/fix by hand.
+name: kevin-hybrid upstream check
+
+on:
+  schedule:
+    - cron: "17 20 * * 6"   # Saturday 20:17 UTC (Sunday 03:17 Vietnam)
+  workflow_dispatch:
+
+jobs:
+  rebase-build-test:
+    if: github.repository != 'FreeCAD/FreeCAD'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: kevin/hybrid
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Rebase onto upstream main (dry run)
+        run: |
+          git config user.name ci && git config user.email ci@localhost
+          git remote add upstream https://github.com/FreeCAD/FreeCAD.git
+          git fetch --no-tags upstream main
+          git rebase upstream/main
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build ccache libocct-modeling-algorithms-dev \
+            libocct-modeling-data-dev libocct-foundation-dev libocct-data-exchange-dev \
+            libocct-ocaf-dev libocct-visualization-dev libboost-all-dev python3-dev \
+            libfmt-dev qt6-base-dev qt6-tools-dev qt6-l10n-tools libxerces-c-dev \
+            libeigen3-dev libyaml-cpp-dev libicu-dev zlib1g-dev libfreetype-dev \
+            libharfbuzz-dev libvtk9-dev
+
+      - name: Configure (headless, only what HybridDesign needs)
+        run: |
+          echo 'find_package(Qt6 REQUIRED COMPONENTS LinguistTools)' > /tmp/lt.cmake
+          OFF="ADDONMGR ASSEMBLY BIM CAM DRAFT FEM FLAT_MESH IMPORT INSPECTION JTREADER MEASURE \
+               MESH MESH_PART OPENSCAD PLOT POINTS REVERSEENGINEERING ROBOT SHOW SPREADSHEET START \
+               SURFACE TECHDRAW TEMPLATE TUX WEB HELP"
+          ARGS=""; for m in $OFF; do ARGS="$ARGS -DBUILD_$m=OFF"; done
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_GUI=OFF $ARGS \
+            -DBUILD_HYBRIDDESIGN=ON -DENABLE_DEVELOPER_TESTS=OFF \
+            -DCMAKE_PROJECT_INCLUDE=/tmp/lt.cmake -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: ninja -C build HybridDesign HybridDesignScripts FreeCADMainCmd
+
+      - name: Test
+        run: ./build/bin/FreeCADCmd -t HybridDesignTests.TestPressPull
